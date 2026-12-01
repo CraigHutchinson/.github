@@ -8,9 +8,14 @@
 # Rules this template keeps:
 #   - a push with no refs (everything up to date) and a push that only deletes do nothing, and exit 0;
 #   - a push that changes only documentation does nothing, and exit 0;
-#   - `pipefail` is on and no pipeline hides a failure: a failed build or test blocks the push.
+#   - `pipefail` is on and no pipeline hides a failure: a failed build or test blocks the push;
+#   - the build and the tests inherit no git repository.
 # `git push --no-verify` skips the hook.
 set -euo pipefail
+
+# Git exports GIT_DIR and friends to a hook, and they win over `git -C`: a build or test that works in a temporary repository would write into this one
+# (from a linked worktree, its branches and refs).
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_NAMESPACE
 
 build=(cmake --build build --config Release -j4)
 tests=(ctest --test-dir build --output-on-failure)

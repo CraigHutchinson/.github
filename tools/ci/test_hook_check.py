@@ -527,6 +527,31 @@ class TrackedHooksTests(RepoCase):
         self.assertEqual(self.rows()["tracked hooks"].status, hc.FAIL)
 
 
+class GitEnvironmentTests(RepoCase):
+    def row(self, text):
+        path = self.write_hook(text)
+        return hc.check_git_environment(self.repo, path)[0]
+
+    def test_the_shipped_template_clears_it(self):
+        template = Path(__file__).resolve().parents[2] / "templates" / "pre-push"
+        self.assertEqual(self.row(template.read_text(encoding="utf-8")).status, hc.PASS)
+
+    def test_a_hook_that_builds_with_it_inherited_is_warned(self):
+        row = self.row("#!/bin/sh\nset -e\ncmake --build build\n")
+        self.assertEqual(row.status, hc.WARN)
+        self.assertIn("GIT_DIR", row.detail)
+
+    def test_a_commented_unset_does_not_count(self):
+        self.assertEqual(self.row("#!/bin/sh\n# unset GIT_DIR\nctest --test-dir build\n").status, hc.WARN)
+
+    def test_a_hook_that_builds_nothing_is_skipped(self):
+        self.assertEqual(self.row("#!/bin/sh\n# cmake is not run here\nexec python private_names.py --pre-push\n").status, hc.SKIP)
+
+    def test_run_checks_includes_the_row(self):
+        self.write_hook("#!/bin/sh\ncat >/dev/null\nexit 0\n")
+        self.assertEqual(self.rows()["git environment"].status, hc.SKIP)
+
+
 class PerfStanzaGuardTests(RepoCase):
     def test_a_committed_hook_calling_bench_check_gets_the_power_guard_row(self):
         git(self.repo, "config", "core.hooksPath", ".githooks")

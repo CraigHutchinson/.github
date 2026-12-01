@@ -16,7 +16,13 @@ flowchart BT
     Dsp["Sub0Dsp (planned)"]
     Phys[Sub0Physics]
     Math[Sub0Math]
+    Plat[Sub0Platform]
+    Perf[Sub0Perf]
+    Fab[Sub0Fabric]
+    Canvas[Sub0Canvas]
   end
+
+  Squad[Sub0Squad]
 
   Llm[Sub0Llm]
   Crucible["Crucible<br/>(game, the forge)"]
@@ -52,6 +58,18 @@ flowchart BT
   Engine -.-> PF
   Engine -.-> Crucible
   Math --> Phys
+  Plat --> Perf
+  Plat --> Fab
+  Plat --> Canvas
+  Plat --> Squad
+  Perf --> Fab
+  Perf --> Canvas
+  Perf --> Squad
+  Perf --> Phys
+  Fab --> Canvas
+  Canvas --> Squad
+  Pub --> Squad
+  Pipe --> Squad
   Phys --> BikeDyn
   Math -.-> Engine
   Math -.-> Crucible
@@ -64,6 +82,7 @@ Solid arrows are current, pinned use; dashed arrows are planned. Read each arrow
 |---|---|---|
 | [Crucible](https://github.com/CraigHutchinson/Crucible) | Pub, Log, Pipeline, ECS, HexGrid | Its [reuse catalog](https://github.com/CraigHutchinson/Crucible/blob/main/docs/reuse/README.md) and [Sub0 roadmap](https://github.com/CraigHutchinson/Crucible/blob/main/docs/reuse/sub0-roadmap.md) |
 | [Sub0Llm](https://github.com/CraigHutchinson/Sub0Llm) | MemPage, TieredCache | Its storage stack plan |
+| [Sub0Squad](https://github.com/CraigHutchinson/Sub0Squad) | Canvas, Platform, Pub, Pipeline, Perf | Its [README](https://github.com/CraigHutchinson/Sub0Squad#readme) |
 | Pouncer ([pouncer.uk](https://pouncer.uk)) | Pub, Log, Pipeline | A KismoTech product |
 | A private bike-dynamics consumer (KismoTech) | Physics | [KismoTech docs](https://github.com/KismoTech/.github/blob/main/docs/repositories.md) |
 | [KismoCore](https://github.com/KismoTech/KismoCore), [KismoEngine](https://github.com/KismoTech/KismoEngine) | Planned | [KismoTech docs](https://github.com/KismoTech/.github/tree/main/docs) |
